@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Windows.Forms;
 using ParcelDeliveryAndTrackingSystem.Database;
 using ParcelDeliveryAndTrackingSystem.Models;
@@ -13,6 +14,12 @@ namespace ParcelDeliveryAndTrackingSystem.Forms
         {
             InitializeComponent();
             lblHeader.Text = UserSession.CurrentUser.GetDashboardTitle();
+
+            dgvMyParcels.EnableHeadersVisualStyles = false;
+            dgvMyParcels.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            dgvMyParcels.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+            dgvMyParcels.RowsDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+
             LoadMyParcels();
         }
 
@@ -29,9 +36,20 @@ namespace ParcelDeliveryAndTrackingSystem.Forms
 
         private void LoadMyParcels()
         {
-            string query = "SELECT TrackingNumber, ReceiverName, ReceiverAddress, WeightKg, DeliveryCharge, CurrentStatus, CreatedAt FROM Parcels WHERE SenderId = @SenderId ORDER BY ParcelId DESC";
+            string query = @"SELECT 
+                                TrackingNumber AS [Tracking No], 
+                                ReceiverName AS [Receiver], 
+                                ReceiverAddress AS [Address], 
+                                WeightKg AS [Weight], 
+                                DeliveryCharge AS [Charge], 
+                                CurrentStatus AS [Status], 
+                                CreatedAt AS [Date] 
+                             FROM Parcels 
+                             WHERE SenderId = @SenderId 
+                             ORDER BY ParcelId DESC";
             SqlParameter[] p = { new SqlParameter("@SenderId", UserSession.CurrentUser.UserId) };
             dgvMyParcels.DataSource = DbHelper.GetData(query, p);
+            dgvMyParcels.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
 
         private void btnBook_Click(object sender, EventArgs e)
@@ -75,6 +93,11 @@ namespace ParcelDeliveryAndTrackingSystem.Forms
         {
             UserSession.CurrentUser = null;
             this.Close();
+        }
+
+        private void CustomerDashboardForm_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }
