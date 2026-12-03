@@ -1,0 +1,47 @@
+﻿CREATE DATABASE ParcelTrackingDB;
+GO
+USE ParcelTrackingDB;
+GO
+
+CREATE TABLE Users (
+    UserId INT PRIMARY KEY IDENTITY(1,1),
+    FullName NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(100) UNIQUE NOT NULL,
+    Password NVARCHAR(100) NOT NULL,
+    Phone NVARCHAR(20) NOT NULL,
+    Address NVARCHAR(255),
+    Role NVARCHAR(20) NOT NULL,
+    Status NVARCHAR(20) NOT NULL DEFAULT 'Active'
+);
+
+CREATE TABLE Parcels (
+    ParcelId INT PRIMARY KEY IDENTITY(1,1),
+    TrackingNumber NVARCHAR(30) UNIQUE NOT NULL,
+    SenderId INT FOREIGN KEY REFERENCES Users(UserId),
+    RiderId INT NULL FOREIGN KEY REFERENCES Users(UserId),
+    ReceiverName NVARCHAR(100) NOT NULL,
+    ReceiverPhone NVARCHAR(20) NOT NULL,
+    ReceiverAddress NVARCHAR(255) NOT NULL,
+    WeightKg DECIMAL(5,2) NOT NULL,
+    DeliveryCharge DECIMAL(10,2) NOT NULL,
+    PaymentMethod NVARCHAR(30) NOT NULL,
+    CurrentStatus NVARCHAR(30) NOT NULL DEFAULT 'Pending',
+    CreatedAt DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE TrackingLogs (
+    LogId INT PRIMARY KEY IDENTITY(1,1),
+    ParcelId INT FOREIGN KEY REFERENCES Parcels(ParcelId),
+    Status NVARCHAR(30) NOT NULL,
+    Note NVARCHAR(255),
+    UpdatedAt DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE Reviews (
+    ReviewId INT PRIMARY KEY IDENTITY(1,1),
+    ParcelId INT FOREIGN KEY REFERENCES Parcels(ParcelId),
+    CustomerId INT FOREIGN KEY REFERENCES Users(UserId),
+    Rating INT CHECK (Rating >= 1 AND Rating <= 5),
+    Comment NVARCHAR(255),
+    CreatedAt DATETIME DEFAULT GETDATE()
+);

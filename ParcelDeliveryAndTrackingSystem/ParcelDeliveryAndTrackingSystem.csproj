@@ -47,6 +47,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Database\DatabaseInitializer.cs" />
+    <Content Include="Database\DatabaseSchema.sql" />
     <Compile Include="Database\DbHelper.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
