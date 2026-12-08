@@ -1,0 +1,51 @@
+﻿CREATE DATABASE ParcelTrackingDB;
+GO
+USE ParcelTrackingDB;
+GO
+
+CREATE TABLE dbo.Users (
+    UserId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    FullName VARCHAR(100) NOT NULL,
+    Email VARCHAR(100) NOT NULL UNIQUE,
+    Password VARCHAR(100) NOT NULL,
+    Phone VARCHAR(20) NOT NULL,
+    Address VARCHAR(255) NULL,
+    Role VARCHAR(20) NOT NULL,
+    Status VARCHAR(20) NOT NULL DEFAULT 'Active'
+);
+GO
+
+CREATE TABLE dbo.Parcels (
+    ParcelId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    TrackingNumber VARCHAR(30) NOT NULL UNIQUE,
+    SenderId INT NOT NULL FOREIGN KEY REFERENCES dbo.Users(UserId),
+    RiderId INT NULL FOREIGN KEY REFERENCES dbo.Users(UserId),
+    ReceiverName VARCHAR(100) NOT NULL,
+    ReceiverPhone VARCHAR(20) NOT NULL,
+    ReceiverAddress VARCHAR(255) NOT NULL,
+    WeightKg DECIMAL(5,2) NOT NULL,
+    DeliveryCharge DECIMAL(10,2) NOT NULL,
+    PaymentMethod VARCHAR(30) NOT NULL,
+    CurrentStatus VARCHAR(30) NOT NULL DEFAULT 'Pending',
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+CREATE TABLE dbo.TrackingLogs (
+    LogId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    ParcelId INT NOT NULL FOREIGN KEY REFERENCES dbo.Parcels(ParcelId),
+    Status VARCHAR(30) NOT NULL,
+    Note VARCHAR(255) NULL,
+    UpdatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+CREATE TABLE dbo.Reviews (
+    ReviewId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    ParcelId INT NOT NULL FOREIGN KEY REFERENCES dbo.Parcels(ParcelId),
+    CustomerId INT NOT NULL FOREIGN KEY REFERENCES dbo.Users(UserId),
+    Rating INT NOT NULL CHECK (Rating >= 1 AND Rating <= 5),
+    Comment VARCHAR(255) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
