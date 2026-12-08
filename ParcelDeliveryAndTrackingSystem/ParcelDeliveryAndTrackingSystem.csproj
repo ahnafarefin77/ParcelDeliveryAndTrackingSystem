@@ -47,6 +47,14 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Database\DatabaseInitializer.cs" />
+    <Compile Include="• Forms\RiderDashboardForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="• Forms\RiderDashboardForm.Designer.cs" />
+    <Compile Include="• Forms\TrackParcelForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="• Forms\TrackParcelForm.Designer.cs" />
     <Content Include="Database\DatabaseSchema.sql" />
     <Compile Include="Database\DbHelper.cs" />
     <Compile Include="Form1.cs">
