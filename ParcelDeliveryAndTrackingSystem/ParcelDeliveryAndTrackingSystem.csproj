@@ -51,13 +51,17 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="• Forms\CustomerDashboardForm.Designer.cs" />
-    <Compile Include="• Forms\LoginForm.cs" />
+    <Compile Include="• Forms\LoginForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="• Forms\LoginForm.Designer.cs" />
     <Compile Include="• Forms\RiderDashboardForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="• Forms\RiderDashboardForm.Designer.cs" />
-    <Compile Include="• Forms\SignUpForm.cs" />
+    <Compile Include="• Forms\SignUpForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="• Forms\SignUpForm.Designer.cs" />
     <Compile Include="• Forms\TrackParcelForm.cs">
       <SubType>Form</SubType>

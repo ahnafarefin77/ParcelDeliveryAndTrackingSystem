@@ -1,51 +1,63 @@
-﻿CREATE DATABASE ParcelTrackingDB;
-GO
-USE ParcelTrackingDB;
-GO
+﻿IF OBJECT_ID('Users', 'U') IS NULL
+                CREATE TABLE Users (
+                    UserId INT IDENTITY(1,1) PRIMARY KEY,
+                    FullName NVARCHAR(100) NOT NULL,
+                    Email NVARCHAR(100) UNIQUE NOT NULL,
+                    Password NVARCHAR(100) NOT NULL,
+                    Phone NVARCHAR(20) NOT NULL,
+                    Address NVARCHAR(250),
+                    Role NVARCHAR(20) NOT NULL,
+                    Status NVARCHAR(20) NOT NULL DEFAULT 'Active'
+                );
 
-CREATE TABLE dbo.Users (
-    UserId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    FullName VARCHAR(100) NOT NULL,
-    Email VARCHAR(100) NOT NULL UNIQUE,
-    Password VARCHAR(100) NOT NULL,
-    Phone VARCHAR(20) NOT NULL,
-    Address VARCHAR(255) NULL,
-    Role VARCHAR(20) NOT NULL,
-    Status VARCHAR(20) NOT NULL DEFAULT 'Active'
-);
-GO
+                IF OBJECT_ID('Parcels', 'U') IS NULL
+                CREATE TABLE Parcels (
+                    ParcelId INT IDENTITY(1,1) PRIMARY KEY,
+                    TrackingNumber NVARCHAR(30) UNIQUE NOT NULL,
+                    SenderId INT FOREIGN KEY REFERENCES Users(UserId),
+                    RiderId INT NULL FOREIGN KEY REFERENCES Users(UserId),
+                    ReceiverName NVARCHAR(100) NOT NULL,
+                    ReceiverPhone NVARCHAR(20) NOT NULL,
+                    ReceiverAddress NVARCHAR(250) NOT NULL,
+                    WeightKg DECIMAL(5,2) NOT NULL,
+                    DeliveryCharge DECIMAL(10,2) NOT NULL,
+                    PaymentMethod NVARCHAR(30) NOT NULL,
+                    CurrentStatus NVARCHAR(30) NOT NULL DEFAULT 'Pending',
+                    CreatedAt DATETIME DEFAULT GETDATE()
+                );
 
-CREATE TABLE dbo.Parcels (
-    ParcelId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    TrackingNumber VARCHAR(30) NOT NULL UNIQUE,
-    SenderId INT NOT NULL FOREIGN KEY REFERENCES dbo.Users(UserId),
-    RiderId INT NULL FOREIGN KEY REFERENCES dbo.Users(UserId),
-    ReceiverName VARCHAR(100) NOT NULL,
-    ReceiverPhone VARCHAR(20) NOT NULL,
-    ReceiverAddress VARCHAR(255) NOT NULL,
-    WeightKg DECIMAL(5,2) NOT NULL,
-    DeliveryCharge DECIMAL(10,2) NOT NULL,
-    PaymentMethod VARCHAR(30) NOT NULL,
-    CurrentStatus VARCHAR(30) NOT NULL DEFAULT 'Pending',
-    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
-);
-GO
+                IF OBJECT_ID('TrackingLogs', 'U') IS NULL
+                CREATE TABLE TrackingLogs (
+                    LogId INT IDENTITY(1,1) PRIMARY KEY,
+                    ParcelId INT FOREIGN KEY REFERENCES Parcels(ParcelId),
+                    Status NVARCHAR(30) NOT NULL,
+                    Note NVARCHAR(200),
+                    UpdatedAt DATETIME DEFAULT GETDATE()
+                );
 
-CREATE TABLE dbo.TrackingLogs (
-    LogId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    ParcelId INT NOT NULL FOREIGN KEY REFERENCES dbo.Parcels(ParcelId),
-    Status VARCHAR(30) NOT NULL,
-    Note VARCHAR(255) NULL,
-    UpdatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
-);
-GO
+                IF OBJECT_ID('Reviews', 'U') IS NULL
+                CREATE TABLE Reviews (
+                    ReviewId INT IDENTITY(1,1) PRIMARY KEY,
+                    ParcelId INT UNIQUE FOREIGN KEY REFERENCES Parcels(ParcelId),
+                    CustomerId INT FOREIGN KEY REFERENCES Users(UserId),
+                    RiderId INT FOREIGN KEY REFERENCES Users(UserId),
+                    Rating INT NOT NULL,
+                    Comment NVARCHAR(300)
+                );
 
-CREATE TABLE dbo.Reviews (
-    ReviewId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-    ParcelId INT NOT NULL FOREIGN KEY REFERENCES dbo.Parcels(ParcelId),
-    CustomerId INT NOT NULL FOREIGN KEY REFERENCES dbo.Users(UserId),
-    Rating INT NOT NULL CHECK (Rating >= 1 AND Rating <= 5),
-    Comment VARCHAR(255) NULL,
-    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
-);
-GO
+                IF NOT EXISTS (SELECT 1 FROM Users WHERE Email = 'admin@gmail.com')
+                INSERT INTO Users (FullName, Email, Password, Phone, Address, Role, Status)
+                VALUES 
+                ('Super Admin', 'admin@gmail.com', '1234', '01700000001', 'Dhaka', 'Admin', 'Active'),
+                ('Rahim Customer', 'customer@gmail.com', '1234', '01700000002', 'Bashundhara, Dhaka', 'Customer', 'Active'),
+                ('Karim Rider', 'rider@gmail.com', '1234', '01700000003', 'Uttara, Dhaka', 'Rider', 'Active');";
+
+                DbHelper.ExecuteQuery(createTables);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Database Error: " + ex.Message);
+            }
+        }
+    }
+}

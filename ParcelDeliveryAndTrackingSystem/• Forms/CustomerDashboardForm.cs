@@ -60,6 +60,13 @@ namespace ParcelDeliveryAndTrackingSystem.Forms
                 return;
             }
 
+            if (cmbPayment.SelectedItem == null)
+            {
+                MessageBox.Show("Please select a payment method.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cmbPayment.Focus();
+                return;
+            }
+
             string trk = "TRK-" + new Random().Next(100, 999);
             decimal charge = CalculateCharge();
 
@@ -85,7 +92,10 @@ namespace ParcelDeliveryAndTrackingSystem.Forms
             DbHelper.ExecuteQuery(insertLog, new SqlParameter[] { new SqlParameter("@Pid", newParcelId) });
 
             MessageBox.Show($"Parcel Booked Successfully!\nYour Tracking Number: {trk}", "Booking Confirmed", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            txtRecName.Clear(); txtRecPhone.Clear(); txtRecAddress.Clear();
+            txtRecName.Clear();
+            txtRecPhone.Clear();
+            txtRecAddress.Clear();
+            cmbPayment.SelectedIndex = -1;
             LoadMyParcels();
         }
 
